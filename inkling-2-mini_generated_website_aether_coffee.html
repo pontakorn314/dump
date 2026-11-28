@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aether Roast — Small-Batch Specialty Coffee Roastery</title>
+<meta name="description" content="Aether Roast is a fictional boutique specialty coffee roastery. Single-origin beans, hand-roasted in small batches.">
+<style>
+  /* ============ TOKENS & BASE ============ */
+  :root{
+    --ink:#161009;
+    --ink-2:#1f1710;
+    --surface:#241b12;
+    --cream:#f4ead8;
+    --muted:#b7a68c;
+    --accent:#e0913f;
+    --accent-2:#f4c07a;
+    --line:rgba(244,234,216,.14);
+    --paper:#f4ead8;
+    --paper-2:#fffdf6;
+    --ink-text:#241a10;
+    --radius:18px;
+    --font-display:Georgia,'Times New Roman',serif;
+    --font-body:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font-body);
+    background:var(--ink);
+    color:var(--cream);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  /* subtle film grain over everything */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  ::selection{background:var(--accent);color:#241305}
+  a{color:inherit;text-decoration:none}
+  ul,ol{list-style:none}
+  button{font-family:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+  .container{width:min(1180px,calc(100% - 2.5rem));margin-inline:auto}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  section{scroll-margin-top:92px}
+
+  /* ============ REVEAL ANIMATION (JS-gated) ============ */
+  .js .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1)}
+  .js .reveal.in{opacity:1;transform:none}
+
+  /* ============ HEADER / NAV ============ */
+  .site-header{
+    position:sticky;top:0;z-index:100;
+    background:rgba(22,16,9,.72);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid transparent;
+    transition:background .3s,border-color .3s;
+  }
+  .site-header.scrolled{background:rgba(22,16,9,.92);border-bottom-color:var(--line)}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .brand{display:flex;align-items:center;gap:.65rem}
+  .brand svg{width:38px;height:38px;flex-shrink:0}
+  .brand-name{font-family:var(--font-display);font-size:1.35rem;letter-spacing:.02em}
+  .brand-name em{font-style:italic;color:var(--accent-2)}
+  .main-nav ul{display:flex;gap:1.75rem}
+  .nav-link{position:relative;font-size:.92rem;color:var(--muted);padding:.35rem 0;transition:color .25s}
+  .nav-link::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--accent);transition:width .3s}
+  .nav-link:hover,.nav-link.active{color:var(--cream)}
+  .nav-link:hover::after,.nav-link.active::after{width:100%}
+  .menu-toggle{display:none;flex-direction:column;gap:5px;width:44px;height:44px;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line);border-radius:12px}
+  .menu-toggle span{display:block;width:20px;height:2px;background:var(--cream);transition:transform .3s,opacity .3s}
+  .menu-toggle.active span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .menu-toggle.active span:nth-child(2){opacity:0}
+  .menu-toggle.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;overflow:hidden;
+    padding:clamp(4rem,9vw,7.5rem) 0 clamp(3.5rem,7vw,6rem);
+    background:
+      radial-gradient(1100px 560px at 78% -12%,rgba(224,145,63,.22),transparent 60%),
+      radial-gradient(900px 520px at -12% 112%,rgba(244,192,122,.13),transparent 55%),
+      var(--ink);
+  }
+  .orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
+  .orb1{width:420px;height:420px;background:rgba(224,145,63,.26);top:-130px;right:-90px}
+  .orb2{width:300px;height:300px;background:rgba(244,192,122,.13);bottom:-110px;left:-70px}
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.12fr .88fr;gap:3rem;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent-2)}
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2.2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,145,63,.5)}50%{box-shadow:0 0 0 8px rgba(224,145,63,0)}}
+  .hero h1{
+    font-family:var(--font-display);font-weight:400;
+    font-size:clamp(2.7rem,6.4vw,5.1rem);
+    line-height:1.04;letter-spacing:-.02em;margin:1.2rem 0 1.4rem;
+  }
+  .hero h1 em{font-style:italic;background:linear-gradient(115deg,var(--accent-2) 10%,var(--accent) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{max-width:46ch;color:var(--muted);font-size:clamp(1rem,1.4vw,1.15rem)}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:2rem}
+  .btn{display:inline-flex;align-items:center;gap:.6rem;padding:.95rem 1.7rem;border-radius:999px;font-weight:600;letter-spacing:.02em;border:1px solid transparent;transition:transform .25s,background .25s,box-shadow .25s,border-color .25s}
+  .btn svg{width:18px;height:18px;transition:transform .25s}
+  .btn-primary{background:var(--accent);color:#241305;box-shadow:0 12px 32px -10px rgba(224,145,63,.55)}
+  .btn-primary:hover{background:var(--accent-2);transform:translateY(-2px)}
+  .btn-primary:hover svg{transform:translateX(4px)}
+  .btn-ghost{border-color:var(--line);color:var(--cream)}
+  .btn-ghost:hover{border-color:var(--accent-2);color:var(--accent-2)}
+  .btn-sm{padding:.65rem 1.25rem;font-size:.9rem}
+  .hero-stats{display:flex;gap:1.6rem;margin-top:2.4rem;padding-top:1.5rem;border-top:1px solid var(--line)}
+  .hero-stats li{display:flex;flex-direction:column;gap:.15rem}
+  .hero-stats strong{font-family:var(--font-display);font-size:1.5rem;color:var(--cream)}
+  .hero-stats span{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .hero-art{position:relative;display:flex;justify-content:center}
+  .hero-cup{width:min(400px,82%);height:auto}
+  .steam path{animation:steam 3.2s ease-in-out infinite}
+  .steam.s2 path{animation-delay:.7s}
+  .steam.s3 path{animation-delay:1.4s}
+  @keyframes steam{0%{opacity:0;transform:translateY(8px)}35%{opacity:.95}100%{opacity:0;transform:translateY(-14px)}}
+  .chip{position:absolute;padding:.45rem .95rem;border-radius:999px;background:rgba(31,23,16,.85);border:1px solid var(--line);backdrop-filter:blur(6px);font-family:var(--font-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-2)}
+  .chip.c1{top:10%;left:0;animation:floaty 5s ease-in-out infinite}
+  .chip.c2{bottom:14%;right:0;animation:floaty 6s ease-in-out infinite reverse}
+  @keyframes floaty{0%,100%{transform:translateY(-6px)}50%{transform:translateY(9px)}}
+
+  /* ============ MARQUEE ============ */
+  .marquee{background:var(--accent);color:#241305;overflow:hidden}
+  .marquee-track{display:flex;width:max-content;animation:marquee 24s linear infinite}
+  .marquee-group{display:flex;align-items:center;gap:2.6rem;padding:.75rem 2.6rem .75rem 0}
+  .marquee-group span{font-family:var(--font-mono);font-size:.78rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+  .marquee-group i{font-style:normal;opacity:.55}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+
+  /* ============ SECTION HEADS ============ */
+  .section-head{max-width:640px;margin-bottom:2.4rem}
+  .section-head h2{font-family:var(--font-display);font-weight:400;font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.12;letter-spacing:-.01em;margin:.9rem 0 .8rem}
+  .section-head h2 em{font-style:italic;color:var(--accent)}
+  .section-sub{color:inherit;opacity:.72}
+
+  /* ============ MENU (LIGHT) ============ */
+  .menu-section{background:var(--paper);color:var(--ink-text);padding:clamp(3.5rem,7vw,6rem) 0}
+  .menu-section .eyebrow{color:#a8642f}
+  .menu-section .eyebrow .dot{background:#a8642f;animation-name:pulseDark}
+  @keyframes pulseDark{0%,100%{box-shadow:0 0 0 0 rgba(168,100,47,.45)}50%{box-shadow:0 0 0 8px rgba(168,100,47,0)}}
+  .menu-section h2 em{color:#a8642f}
+  .filters{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:1.8rem}
+  .filter-btn{padding:.55rem 1.15rem;border-radius:999px;border:1px solid rgba(36,26,16,.28);background:transparent;color:var(--ink-text);font-weight:600;font-size:.9rem;transition:transform .2s,background .25s,color .25s,border-color .25s}
+  .filter-btn:hover{transform:translateY(-2px);border-color:var(--ink-text)}
+  .filter-btn.active{background:var(--ink-text);color:var(--paper);border-color:var(--ink-text)}
+  .filter-count{margin-left:auto;font-family:var(--font-mono);font-size:.78rem;color:#6b5a44}
+  .card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+  .card{background:var(--paper-2);border:1px solid rgba(36,26,16,.12);border-radius:var(--radius);overflow:hidden;box-shadow:0 2px 10px rgba(36,26,16,.06);transition:transform .35s cubic-bezier(.2,.7,.3,1),box-shadow .35s}
+  .card:hover{transform:translateY(-6px);box-shadow:0 22px 44px -18px rgba(36,26,16,.35)}
+  .card.hidden{display:none}
+  @keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+  .card.pop{animation:cardIn .5s cubic-bezier(.2,.7,.3,1) both}
+  .card-visual{position:relative;height:148px;display:flex;align-items:center;justify-content:center}
+  .card[data-roast="light"] .card-visual{background:radial-gradient(130% 150% at 25% 12%,#e8b877,#c98d4e 55%,#a96f36)}
+  .card[data-roast="medium"] .card-visual{background:radial-gradient(130% 150% at 25% 12%,#a06a3c,#6f4525 55%,#4e2d18)}
+  .card[data-roast="dark"] .card-visual{background:radial-gradient(130% 150% at 25% 12%,#4a3220,#2b1c11 55%,#180f08)}
+  .bean{width:82px;height:82px;color:rgba(244,234,216,.92);transition:transform .4s}
+  .card:hover .bean{transform:rotate(-14deg) scale(1.08)}
+  .roast-badge{position:absolute;top:12px;right:12px;padding:.28rem .7rem;border-radius:999px;background:rgba(22,16,9,.55);backdrop-filter:blur(4px);color:var(--cream);font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
+  .card-body{padding:1.15rem 1.25rem 1.3rem}
+  .card-body h3{font-family:var(--font-display);font-weight:400;font-size:1.45rem;letter-spacing:-.01em}
+  .origin{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#8a7457;margin:.35rem 0 .75rem}
+  .notes{display:flex;flex-wrap:wrap;gap:.4rem}
+  .notes li{padding:.28rem .65rem;border-radius:999px;border:1px solid rgba(36,26,16,.18);font-size:.78rem;color:#4d3f2e}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:1.05rem;padding-top:.9rem;border-top:1px solid rgba(36,26,16,.12)}
+  .dots{display:inline-flex;gap:6px;align-items:center}
+  .dots i{width:9px;height:9px;border-radius:50%;background:rgba(36,26,16,.15)}
+  .dots i.on{background:var(--ink-text)}
+  .price{font-family:var(--font-display);font-size:1.35rem}
+  .price span{font-family:var(--font-mono);font-size:.68rem;color:#8a7457}
+
+  /* ============ CALCULATOR (DARK) ============ */
+  .calc-section{background:radial-gradient(900px 480px at 85% -10%,rgba(224,145,63,.16),transparent 60%),var(--ink-2);padding:clamp(3.5rem,7vw,6rem) 0}
+  .calc-panel{display:grid;grid-template-columns:1.05fr .95fr;gap:2rem;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(1.4rem,3vw,2.4rem)}
+  .calc-controls fieldset{border:0;margin-bottom:1.6rem}
+  .calc-controls legend{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem}
+  .method-group{display:flex;flex-wrap:wrap;gap:.6rem}
+  .method{position:relative}
+  .method input{position:absolute;opacity:0;width:1px;height:1px}
+  .method-pill{display:inline-block;padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--line);color:var(--cream);font-weight:600;font-size:.92rem;transition:all .25s}
+  .method input:checked + .method-pill{background:var(--accent);border-color:var(--accent);color:#241305}
+  .method input:focus-visible + .method-pill{outline:2px solid var(--accent-2);outline-offset:3px}
+  .method:hover input + .method-pill{border-color:var(--accent-2)}
+  .water-control label{display:block;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem}
+  .water-row{display:flex;align-items:center;gap:1.2rem}
+  input[type="range"]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:999px;background:linear-gradient(to right,var(--accent) var(--fill,25%),rgba(244,234,216,.15) var(--fill,25%));cursor:pointer}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--accent-2);border:3px solid #241305;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:grab}
+  input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent-2);border:3px solid #241305;cursor:grab}
+  input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(244,234,216,.15)}
+  .water-input{display:flex;align-items:center;gap:.4rem;border:1px solid var(--line);border-radius:12px;padding:.45rem .8rem;background:rgba(22,16,9,.5)}
+  .water-input input{width:78px;background:transparent;border:0;color:var(--cream);font-family:var(--font-mono);font-size:1.05rem;text-align:right}
+  .water-input input:focus{outline:none}
+  .water-input span{font-family:var(--font-mono);color:var(--muted)}
+  .calc-error{margin-top:1rem;color:#ff9d7a;font-size:.88rem}
+  .calc-results{display:flex;flex-direction:column;gap:1rem;transition:opacity .3s}
+  .calc-results.dim{opacity:.35}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+  .stat{background:rgba(244,234,216,.05);border:1px solid var(--line);border-radius:16px;padding:1.1rem .9rem;text-align:center}
+  .stat-label{display:block;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:.45rem}
+  .stat-value{font-family:var(--font-display);font-size:clamp(1.35rem,2.4vw,1.9rem);color:var(--accent-2)}
+  .calc-tip{border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1rem;color:var(--muted);font-style:italic}
+
+  /* ============ FOOTER ============ */
+  .site-footer{background:#120d08;border-top:1px solid var(--line);padding:clamp(3rem,6vw,4.5rem) 0 1.5rem}
+  .footer-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.45fr;gap:2rem}
+  .footer-brand p{color:var(--muted);font-size:.92rem;margin-top:1rem}
+  .site-footer h3{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent-2);margin-bottom:1rem}
+  .hours li{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+  .hours li span:last-child{color:var(--muted);font-family:var(--font-mono);font-size:.8rem}
+  .hours li.closed span:last-child{color:#ff9d7a}
+  .visit address{font-style:normal;color:var(--muted);font-size:.92rem;line-height:1.7}
+  .visit address strong{color:var(--cream);font-weight:600}
+  .news-form p.hint{color:var(--muted);font-size:.85rem;margin-bottom:1rem}
+  .news-row{display:flex;gap:.5rem}
+  .news-row input{flex:1;min-width:0;padding:.75rem 1rem;border-radius:12px;border:1px solid var(--line);background:rgba(244,234,216,.06);color:var(--cream);font-size:.95rem}
+  .news-row input::placeholder{color:#6f6250}
+  .news-row input:focus{outline:none;border-color:var(--accent)}
+  .news-row input[aria-invalid="true"]{border-color:#ff9d7a}
+  .form-msg{min-height:1.4em;font-size:.85rem;margin-top:.6rem}
+  .form-msg.error{color:#ff9d7a}
+  .form-msg.success{color:#93d98b}
+  .footer-bottom{margin-top:2.5rem;padding-top:1.4rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;color:#6f6250}
+
+  /* ============ RESPONSIVE ============ */
+  @media(max-width:1024px){
+    .card-grid{grid-template-columns:repeat(2,1fr)}
+    .footer-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:2.5rem}
+    .hero-art{order:-1}
+    .hero-cup{width:min(280px,64%)}
+    .calc-panel{grid-template-columns:1fr}
+    .menu-toggle{display:flex}
+    .main-nav{position:absolute;top:100%;left:0;right:0;background:rgba(22,16,9,.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:.6rem 0;opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .3s,transform .3s}
+    .main-nav.open{opacity:1;transform:none;pointer-events:auto}
+    .main-nav ul{flex-direction:column;gap:0;padding:0 1.25rem}
+    .main-nav li{border-top:1px solid var(--line)}
+    .main-nav li:first-child{border-top:0}
+    .nav-link{display:block;padding:1rem .25rem;font-size:1.05rem}
+    .nav-link::after{display:none}
+  }
+  @media(max-width:600px){
+    .card-grid{grid-template-columns:1fr}
+    .hero-stats{gap:1.1rem;flex-wrap:wrap}
+    .filter-count{margin-left:0;width:100%}
+    .water-row{flex-direction:column;align-items:stretch}
+    .water-input input{width:100%}
+    .news-row{flex-direction:column}
+    .stat-grid{grid-template-columns:1fr 1fr 1fr;gap:.5rem}
+    .stat{padding:.8rem .4rem}
+  }
+  @media(max-width:560px){
+    .chip{display:none}
+  }
+  @media(max-width:640px){
+    .footer-grid{grid-template-columns:1fr}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    .js .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ STICKY NAVIGATION ============ -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Aether Roast — home">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f4c07a"/><stop offset="1" stop-color="#e0913f"/>
+            </linearGradient>
+          </defs>
+          <circle cx="24" cy="24" r="8.5" fill="url(#lg)"/>
+          <ellipse cx="24" cy="24" rx="20.5" ry="8" fill="none" stroke="#f4ead8" stroke-opacity=".55" stroke-width="1.6" transform="rotate(-24 24 24)"/>
+          <circle cx="41.5" cy="15.5" r="2.6" fill="#f4c07a"/>
+        </svg>
+        <span class="brand-name">Aether<em>Roast</em></span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="Primary">
+        <ul>
+          <li><a href="#menu" class="nav-link">Menu</a></li>
+          <li><a href="#calculator" class="nav-link">Brew Calculator</a></li>
+          <li><a href="#visit" class="nav-link">Visit Us</a></li>
+        </ul>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="orb orb1" aria-hidden="true"></div>
+      <div class="orb orb2" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow reveal"><span class="dot" aria-hidden="true"></span>Small-batch specialty roastery</p>
+          <h1 id="heroTitle" class="reveal">Coffee with an<br><em>aether</em> of its own.</h1>
+          <p class="lede reveal">Single-origin beans, hand-roasted in small batches and shipped within 48 hours — so every bag tastes like the day it was fired.</p>
+          <div class="hero-cta reveal">
+            <a href="#menu" class="btn btn-primary">Explore the Menu
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+            <a href="#calculator" class="btn btn-ghost">Brew Calculator</a>
+          </div>
+          <ul class="hero-stats reveal">
+            <li><strong>12+</strong><span>Single origins</span></li>
+            <li><strong>48h</strong><span>Freshness window</span></li>
+            <li><strong>1–3d</strong><span>Roast cycle</span></li>
+          </ul>
+        </div>
+        <div class="hero-art reveal" aria-hidden="true">
+          <span class="chip c1">1 : 16 pour over</span>
+          <svg class="hero-cup" viewBox="0 0 220 210">
+            <g class="steam s1"><path d="M85 78c-6-9 6-14 0-24s6-13 2-22" fill="none" stroke="#f4c07a" stroke-width="3.5" stroke-linecap="round"/></g>
+            <g class="steam s2"><path d="M112 74c-6-9 6-14 0-24s6-13 2-22" fill="none" stroke="#f4c07a" stroke-width="3.5" stroke-linecap="round"/></g>
+            <g class="steam s3"><path d="M139 78c-6-9 6-14 0-24s6-13 2-22" fill="none" stroke="#f4c07a" stroke-width="3.5" stroke-linecap="round"/></g>
+            <path d="M52 96h116v34c0 26-22 44-58 44s-58-18-58-44V96Z" fill="rgba(244,234,216,.06)" stroke="#f4ead8" stroke-width="3"/>
+            <path d="M52 108h116" stroke="#e0913f" stroke-width="4"/>
+            <path d="M168 104h10a16 16 0 0 1 0 32h-12" fill="none" stroke="#f4ead8" stroke-width="3"/>
+            <ellipse cx="110" cy="188" rx="86" ry="10" fill="none" stroke="#f4ead8" stroke-opacity=".35" stroke-width="2.5"/>
+          </svg>
+          <span class="chip c2">Roasted weekly</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group"><span>Single Origin</span><i>✦</i><span>Small Batch</span><i>✦</i><span>Roasted Weekly</span><i>✦</i><span>Ethically Sourced</span><i>✦</i><span>48h Freshness Window</span><i>✦</i></div>
+        <div class="marquee-group"><span>Single Origin</span><i>✦</i><span>Small Batch</span><i>✦</i><span>Roasted Weekly</span><i>✦</i><span>Ethically Sourced</span><i>✦</i><span>48h Freshness Window</span><i>✦</i></div>
+      </div>
+    </div>
+
+    <!-- ============ MENU / FILTER GRID ============ -->
+    <section class="menu-section" id="menu" aria-labelledby="menuTitle">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>The Menu</p>
+          <h2 id="menuTitle">Roasts, <em>tasted</em>.</h2>
+          <p class="section-sub">Six small-batch coffees, roasted weekly and tasted by our roasters. Filter by roast level — every bag is stamped with its harvest date and batch number.</p>
+        </header>
+
+        <div class="filters reveal" role="group" aria-label="Filter coffees by roast level">
+          <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter-btn" data-filter="light" aria-pressed="false">Light Roast</button>
+          <button class="filter-btn" data-filter="medium" aria-pressed="false">Medium Roast</button>
+          <button class="filter-btn" data-filter="dark" aria-pressed="false">Dark Roast</button>
+          <span class="filter-count" id="filterCount" aria-live="polite">Showing 6 of 6</span>
+        </div>
+
+        <div class="card-grid" id="cardGrid">
+          <article class="card" data-roast="light">
+            <div class="card-visual" aria-hidden="true">
+              <svg class="bean" viewBox="0 0 64 64"><g transform="rotate(28 32 32)"><ellipse cx="32" cy="32" rx="17" ry="25" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M32 8c-11 9-11 39 0 48" fill="none" stroke="currentColor" stroke-width="3.5"/></g></svg>
+              <span class="roast-badge">Light Roast</span>
+            </div>
+            <div class="card-body">
+              <h3>Solstice Dawn</h3>
+              <p class="origin">Ethiopia · Yirgacheffe</p>
+              <ul class="notes" aria-label="Tasting notes"><li>Bergamot</li><li>Jasmine</li><li>Stone fruit</li></ul>
+              <div class="card-foot">
+                <span class="dots" role="img" aria-label="Roast level: light, 1 of 3"><i class="on"></i><i></i><i></i></span>
+                <p class="price">$18<span> / bag</span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-roast="light">
+            <div class="card-visual" aria-hidden="true">
+              <svg class="bean" viewBox="0 0 64 64"><g transform="rotate(28 32 32)"><ellipse cx="32" cy="32" rx="17" ry="25" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M32 8c-11 9-11 39 0 48" fill="none" stroke="currentColor" stroke-width="3.5"/></g></svg>
+              <span class="roast-badge">Light Roast</span>
+            </div>
+            <div class="card-body">
+              <h3>Aurora Haze</h3>
+              <p class="origin">Kenya · AA</p>
+              <ul class="notes" aria-label="Tasting notes"><li>Blackcurrant</li><li>Grapefruit zest</li><li>Floral honey</li></ul>
+              <div class="card-foot">
+                <span class="dots" role="img" aria-label="Roast level: light, 1 of 3"><i class="on"></i><i></i><i></i></span>
+                <p class="price">$19<span> / bag</span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-roast="medium">
+            <div class="card-visual" aria-hidden="true">
+              <svg class="bean" viewBox="0 0 64 64"><g transform="rotate(28 32 32)"><ellipse cx="32" cy="32" rx="17" ry="25" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M32 8c-11 9-11 39 0 48" fill="none" stroke="currentColor" stroke-width="3.5"/></g></svg>
+              <span class="roast-badge">Medium Roast</span>
+            </div>
+            <div class="card-body">
+              <h3>Copper Canyon</h3>
+              <p class="origin">Colombia · Huila</p>
+              <ul class="notes" aria-label="Tasting notes"><li>Caramel</li><li>Red apple</li><li>Cocoa</li></ul>
+              <div class="card-foot">
+                <span class="dots" role="img" aria-label="Roast level: medium, 2 of 3"><i class="on"></i><i class="on"></i><i></i></span>
+                <p class="price">$17<span> / bag</span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-roast="medium">
+            <div class="card-visual" aria-hidden="true">
+              <svg class="bean" viewBox="0 0 64 64"><g transform="rotate(28 32 32)"><ellipse cx="32" cy="32" rx="17" ry="25" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M32 8c-11 9-11 39 0 48" fill="none" stroke="currentColor" stroke-width="3.5"/></g></svg>
+              <span class="roast-badge">Medium Roast</span>
+            </div>
+            <div class="card-body">
+              <h3>Golden Hour</h3>
+              <p class="origin">Guatemala · Antigua</p>
+              <ul class="notes" aria-label="Tasting notes"><li>Orange zest</li><li>Toasted almond</li><li>Honey</li></ul>
+              <div class="card-foot">
+                <span class="dots" role="img" aria-label="Roast level: medium, 2 of 3"><i class="on"></i><i class="on"></i><i></i></span>
+                <p class="price">$18<span> / bag</span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-roast="dark">
+            <div class="card-visual" aria-hidden="true">
+              <svg class="bean" viewBox="0 0 64 64"><g transform="rotate(28 32 32)"><ellipse cx="32" cy="32" rx="17" ry="25" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M32 8c-11 9-11 39 0 48" fill="none" stroke="currentColor" stroke-width="3.5"/></g></svg>
+              <span class="roast-badge">Dark Roast</span>
+            </div>
+            <div class="card-body">
+              <h3>Obsidian Veil</h3>
+              <p class="origin">Sumatra · Mandheling</p>
+              <ul class="notes" aria-label="Tasting notes"><li>Dark chocolate</li><li>Cedar</li><li>Black cherry</li></ul>
+              <div class="card-foot">
+                <span class="dots" role="img" aria-label="Roast level: dark, 3 of 3"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+                <p class="price">$19<span> / bag</span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-roast="dark">
+            <div class="card-visual" aria-hidden="true">
+              <svg class="bean" viewBox="0 0 64 64"><g transform="rotate(28 32 32)"><ellipse cx="32" cy="32" rx="17" ry="25" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M32 8c-11 9-11 39 0 48" fill="none" stroke="currentColor" stroke-width="3.5"/></g></svg>
+              <span class="roast-badge">Dark Roast</span>
+            </div>
+            <div class="card-body">
+              <h3>Eclipse Reserve</h3>
+              <p class="origin">Brazil · Cerrado</p>
+              <ul class="notes" aria-label="Tasting notes"><li>Molasses</li><li>Walnut</li><li>Dark cocoa</li></ul>
+              <div class="card-foot">
+                <span class="dots" role="img" aria-label="Roast level: dark, 3 of 3"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+                <p class="price">$20<span> / bag</span></p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BREW CALCULATOR ============ -->
+    <section class="calc-section" id="calculator" aria-labelledby="calcTitle">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Brew Calculator</p>
+          <h2 id="calcTitle">Dial in your <em>pour</em>.</h2>
+          <p class="section-sub" style="color:var(--muted)">Pick a method, set the water volume in grams — we'll do the math for dose and brew time.</p>
+        </header>
+
+        <div class="calc-panel reveal" id="calcPanel">
+          <div class="calc-controls">
+            <fieldset>
+              <legend>Brew method</legend>
+              <div class="method-group" role="radiogroup" aria-label="Brew method">
+                <label class="method"><input type="radio" name="method" value="pourover" checked><span class="method-pill">Pour Over</span></label>
+                <label class="method"><input type="radio" name="method" value="press"><span class="method-pill">French Press</span></label>
+                <label class="method"><input type="radio" name="method" value="espresso"><span class="method-pill">Espresso</span></label>
+              </div>
+            </fieldset>
+
+            <div class="water-control">
+              <label for="waterRange">Water volume</label>
+              <div class="water-row">
+                <input type="range" id="waterRange" min="50" max="1000" step="10" value="300" aria-label="Water volume in grams (slider)">
+                <div class="water-input">
+                  <label for="waterInput" class="sr-only">Water volume in grams</label>
+                  <input type="number" id="waterInput" min="50" max="1500" step="10" value="300">
+                  <span aria-hidden="true">g</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="calc-error" id="calcError" role="alert" hidden></p>
+          </div>
+
+          <div class="calc-results" id="calcResults" aria-live="polite">
+            <div class="stat-grid">
+              <div class="stat"><span class="stat-label">Coffee dose</span><span class="stat-value" id="doseOut">19 g</span></div>
+              <div class="stat"><span class="stat-label">Ratio</span><span class="stat-value" id="ratioOut">1 : 16</span></div>
+              <div class="stat"><span class="stat-label">Brew time</span><span class="stat-value" id="timeOut">3:00</span></div>
+            </div>
+            <p class="calc-tip" id="methodTip">Bloom 30 seconds, then pour in slow circles.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER / VISIT ============ -->
+  <footer class="site-footer" id="visit">
+    <div class="container footer-grid">
+      <div class="footer-brand reveal">
+        <a href="#top" class="brand" aria-label="Aether Roast — home">
+          <svg viewBox="0 0 48 48" aria-hidden="true" style="width:32px;height:32px">
+            <circle cx="24" cy="24" r="8.5" fill="#e0913f"/>
+            <ellipse cx="24" cy="24" rx="20.5" ry="8" fill="none" stroke="#f4ead8" stroke-opacity=".55" stroke-width="1.6" transform="rotate(-24 24 24)"/>
+            <circle cx="41.5" cy="15.5" r="2.6" fill="#f4c07a"/>
+          </svg>
+          <span class="brand-name" style="font-size:1.15rem">Aether<em>Roast</em></span>
+        </a>
+        <p>A boutique roastery pouring single-origin coffee from Portland, Oregon. Small batches, honest roasts, zero shortcuts.</p>
+      </div>
+
+      <div class="footer-hours reveal">
+        <h3>Hours</h3>
+        <ul class="hours">
+          <li><span>Tue – Thu</span><span>7:00a – 5:00p</span></li>
+          <li><span>Fri – Sat</span><span>7:00a – 6:00p</span></li>
+          <li><span>Sunday</span><span>8:00a – 2:00p</span></li>
+          <li class="closed"><span>Monday</span><span>Closed</span></li>
+        </ul>
+      </div>
+
+      <div class="footer-visit reveal">
+        <h3>Visit</h3>
+        <address class="visit">
+          <strong>214 Aether Lane</strong><br>
+          Meridian District<br>
+          Portland, OR 97209<br><br>
+          (503) 555-0184
+        </address>
+      </div>
+
+      <div class="footer-news reveal">
+        <h3>The Weekly Drop</h3>
+        <p class="hint">One email per roast day — notes, origins, and first dibs on small batches.</p>
+        <form class="news-form" id="newsForm" novalidate>
+          <label for="newsEmail" class="sr-only">Email address</label>
+          <div class="news-row">
+            <input type="email" id="newsEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+            <button type="submit" class="btn btn-primary btn-sm">Subscribe</button>
+          </div>
+          <p class="form-msg" id="newsMsg" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>© 2025 Aether Roast Co.</span>
+      <span>Concept demo · Portland, OR</span>
+    </div>
+  </footer>
+
+<script>
+(function(){
+  'use strict';
+  document.documentElement.classList.add('js');
+
+  /* ---------- Sticky header shadow + mobile nav toggle ---------- */
+  var header = document.getElementById('siteHeader');
+  function onScroll(){ header.classList.toggle('scrolled', window.scrollY > 10); }
+  window.addEventListener('scroll', onScroll, { passive:true });
+  onScroll();
+
+  var toggle = document.getElementById('menuToggle');
+  var nav = document.getElementById('mainNav');
+  toggle.addEventListener('click', function(){
+    var open = nav.classList.toggle('open');
+    toggle.classList.toggle('active', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+  nav.querySelectorAll('a').forEach(function(link){
+    link.addEventListener('click', function(){
+      nav.classList.remove('open');
+      toggle.classList.remove('active');
+      toggle.setAttribute('aria-expanded','false');
+    });
+  });
+
+  /* ---------- Reveal on scroll ---------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: .12 });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- Scrollspy for nav links ---------- */
+  var spyLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-link'));
+  var spySections = spyLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window && spySections.length) {
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) {
+          spyLinks.forEach(function(l){ l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id); });
+        }
+      });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    spySections.forEach(function(s){ spy.observe(s); });
+  }
+
+  /* ---------- Card entrance animation (load + filter re-trigger) ---------- */
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  function popCards(){
+    cards.forEach(function(card, i){
+      card.style.animation = 'none';
+      void card.offsetWidth;
+      card.style.animationDelay = (i * 70) + 'ms';
+      card.classList.remove('pop');
+      void card.offsetWidth;
+      card.classList.add('pop');
+    });
+  }
+  popCards();
+
+  /* ---------- Menu filter ---------- */
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+  var filterCount = document.getElementById('filterCount');
+
+  function applyFilter(f){
+    var shown = 0;
+    cards.forEach(function(card){
+      var show = (f === 'all' || card.dataset.roast === f);
+      card.classList.toggle('hidden', !show);
+      if (show) {
+        card.style.animation = 'none';
+        void card.offsetWidth;
+        card.style.animationDelay = (shown * 60) + 'ms';
+        card.classList.remove('pop');
+        void card.offsetWidth;
+        card.classList.add('pop');
+        shown++;
+      }
+    });
+    filterCount.textContent = 'Showing ' + shown + ' of ' + cards.length;
+  }
+
+  filterBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      filterBtns.forEach(function(b){
+        var active = (b === btn);
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      applyFilter(btn.dataset.filter);
+    });
+  });
+
+  /* ---------- Brew calculator ---------- */
+  var METHODS = {
+    pourover: { ratio:16, base:150, per100:10, tip:'Bloom 30 seconds, then pour in slow circles.' },
+    press:    { ratio:14, base:240, per100:10, tip:'Steep 4 minutes, then press gently — no stirring after the pour.' },
+    espresso: { ratio:2,  base:30,  per100:0,  tip:'Dose for a double shot; extract in 25–30 seconds.' }
+  };
+
+  var range = document.getElementById('waterRange');
+  var waterInput = document.getElementById('waterInput');
+  var doseOut = document.getElementById('doseOut');
+  var ratioOut = document.getElementById('ratioOut');
+  var timeOut = document.getElementById('timeOut');
+  var tipEl = document.getElementById('methodTip');
+  var calcError = document.getElementById('calcError');
+  var resultsEl = document.getElementById('calcResults');
+  var methodRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="method"]'));
+  var currentMethod = 'pourover';
+
+  function fmtTime(totalSec){
+    var m = Math.floor(totalSec / 60);
+    var s = totalSec % 60;
+    return m + ':' + String(s).padStart(2, '0');
+  }
+
+  function paintRange(){
+    var min = +range.min, max = +range.max, v = +range.value;
+    var p = ((v - min) / (max - min)) * 100;
+    range.style.setProperty('--fill', p + '%');
+  }
+
+  function compute(){
+    var raw = waterInput.value;
+    var water = parseFloat(raw);
+
+    if (raw === '' || isNaN(water) || water < 50 || water > 1500) {
+      calcError.hidden = false;
+      calcError.textContent = 'Enter a water volume between 50 g and 1,500 g.';
+      doseOut.textContent = '—';
+      ratioOut.textContent = '—';
+      timeOut.textContent = '—';
+      resultsEl.classList.add('dim');
+      return;
+    }
+
+    calcError.hidden = true;
+    resultsEl.classList.remove('dim');
+
+    var m = METHODS[currentMethod];
+    var dose = Math.round(water / m.ratio * 2) / 2;
+    var time = m.base + Math.round(water / 100) * m.per100;
+
+    doseOut.textContent = parseFloat(dose.toFixed(1)) + ' g';
+    ratioOut.textContent = '1 : ' + m.ratio;
+    timeOut.textContent = fmtTime(time);
+    tipEl.textContent = m.tip;
+
+    /* keep slider in sync (clamped to its own range) */
+    var clamped = Math.min(+range.max, Math.max(+range.min, water));
+    if (+range.value !== clamped) { range.value = clamped; }
+    paintRange();
+  }
+
+  range.addEventListener('input', function(){
+    waterInput.value = range.value;
+    paintRange();
+    compute();
+  });
+
+  waterInput.addEventListener('input', function(){
+    compute();
+  });
+
+  methodRadios.forEach(function(radio){
+    radio.addEventListener('change', function(){
+      currentMethod = radio.value;
+      compute();
+    });
+  });
+
+  paintRange();
+  compute();
+
+  /* ---------- Newsletter validation ---------- */
+  var newsForm = document.getElementById('newsForm');
+  var newsEmail = document.getElementById('newsEmail');
+  var newsMsg = document.getElementById('newsMsg');
+
+  newsForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = newsEmail.value.trim();
+    var valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    if (!valid) {
+      newsMsg.textContent = 'Please enter a valid email address (e.g. you@example.com).';
+      newsMsg.className = 'form-msg error';
+      newsEmail.setAttribute('aria-invalid', 'true');
+    } else {
+      newsMsg.textContent = '✓ You\'re on the list — see you at the next roast drop.';
+      newsMsg.className = 'form-msg success';
+      newsEmail.setAttribute('aria-invalid', 'false');
+    }
+  });
+
+  newsEmail.addEventListener('input', function(){
+    if (newsMsg.classList.contains('error')) { newsMsg.textContent = ''; newsMsg.className = 'form-msg'; }
+  });
+})();
+</script>
+</body>
+</html>
